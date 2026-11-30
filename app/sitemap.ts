@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { fetchQuery } from "convex/nextjs";
 import { api } from "@/convex/_generated/api";
 import { blogPostPath, BLOG_PATH, getAllPosts } from "@/lib/blog";
+import { englishLessonPath, englishLessons, ENGLISH_CLASSES_PATH } from "@/lib/english-lessons";
 import { examPages } from "@/lib/exam-pages";
 import { getAllMigrationGuides, migrationGuidePath } from "@/lib/migration-guides";
 import { cclLanguagePages, SITE_URL, topicPages } from "@/lib/seo-pages";
@@ -65,6 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/creator-terms", 0.2),
     page("/migrate-to-australia", 0.8),
     ...getAllMigrationGuides().map((guide) => page(migrationGuidePath(guide.slug), 0.7, new Date(`${guide.updated}T00:00:00Z`))),
+    page(ENGLISH_CLASSES_PATH, 0.8),
+    ...englishLessons.map((lesson) => page(englishLessonPath(lesson.slug), 0.6)),
     page("/for-organizations", 0.5),
     ...cclLanguagePages.map((language) => page(`/naati/ccl/${language.slug}`, 0.8)),
     ...topicPages.map((topic) => page(`/interpreting/${topic.slug}`, 0.7)),

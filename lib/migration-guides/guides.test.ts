@@ -30,6 +30,7 @@ const knownPaths = new Set<string>([
   "/interpreting",
   "/exams",
   "/pricing",
+  "/free-english-classes",
   MIGRATION_HUB_PATH,
   ...cclLanguagePages.map((page) => `/naati/ccl/${page.slug}`),
   ...topicPages.map((page) => `/interpreting/${page.slug}`),

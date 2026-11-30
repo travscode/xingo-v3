@@ -3,14 +3,14 @@ import type { MigrationGuide } from "../types";
 export const guide: MigrationGuide = {
   slug: "free-english-classes-amep",
   title: "Free English classes and courses for migrants: the Adult Migrant English Program (AMEP)",
-  metaTitle: "Free English Classes for Migrants: AMEP Courses",
+  metaTitle: "AMEP Eligibility, Time Limits and AMEPOnline Levels",
   description:
     "Free English classes for migrants in Australia: who can join the AMEP (including permanent residents), time limits, AMEPOnline levels 1–5 and the SEE program.",
   excerpt: "Who can join the AMEP, the deadlines to register, AMEPOnline's five levels, and free help for job seekers through SEE.",
   group: "Language & tests",
   keywords: ["free english classes for migrants", "adult migrant english program", "amep eligibility", "amep time limits", "free english courses for permanent residents", "amep online levels", "amep course", "amep class", "amep certificate", "english for migrants", "see program english"],
   published: "2026-10-03",
-  updated: "2026-11-25",
+  updated: "2026-11-30",
   image: {
     src: "/images/scenes/tutor-session.webp",
     alt: "A tutor and an adult student sit side by side at a table looking at a tablet together, the tutor explaining.",
@@ -148,7 +148,7 @@ export const guide: MigrationGuide = {
       blocks: [
         {
           type: "p",
-          text: "Speaking improves fastest with lots of practice, and classes only give you so much time to talk. Try short daily conversations: with neighbours, at the shops, at community groups, or with a volunteer tutor. When a conversation really matters, such as at the doctor, use a free interpreter while you're still learning. See [free interpreter services](/migrate-to-australia/free-interpreter-services).",
+          text: "Speaking improves fastest with lots of practice, and classes only give you so much time to talk. Try short daily conversations: with neighbours, at the shops, at community groups, or with a volunteer tutor. Our [free English lessons](/free-english-classes) give you phrases, a model conversation and role-play cards for everyday situations like the doctor, renting and job interviews, to use on your own or in a group. When a conversation really matters, such as at the doctor, use a free interpreter while you're still learning. See [free interpreter services](/migrate-to-australia/free-interpreter-services).",
         },
         {
           type: "p",
@@ -159,10 +159,11 @@ export const guide: MigrationGuide = {
   ],
   xingo: {
     text: [
-      "The AMEP is the right place to start learning English, and it's free. XINGO is for a later stage. When you're ready for a test, you can try an [IELTS Speaking mock test](/exams/ielts-speaking) with an AI examiner; OET Speaking practice is coming soon. If you speak another language, you can already practise for the [NAATI CCL](/naati/ccl), which can add 5 points to some skilled visa applications.",
+      "The AMEP is the right place to start learning English, and it's free. Alongside it, our [free English lessons for migrants](/free-english-classes) cover everyday conversations you can practise with a partner, and a free XINGO account gives you practice minutes to speak out loud with an AI examiner. When you're ready for a test, you can try an [IELTS Speaking mock test](/exams/ielts-speaking) with an AI examiner; OET Speaking practice is coming soon. If you speak another language, you can already practise for the [NAATI CCL](/naati/ccl), which can add 5 points to some skilled visa applications.",
       "If you speak another language too, you can also practise interpreting between English and your language with NAATI-style dialogues.",
     ],
     links: [
+      { href: "/free-english-classes", label: "Free English lessons", description: "Everyday speaking lessons with role-play cards, free to print." },
       { href: "/exams/ielts-speaking", label: "IELTS Speaking practice", description: "Mock tests with an AI examiner and an estimated band." },
       { href: "/naati/ccl", label: "NAATI CCL practice", description: "Two-speaker dialogues in your language pair." },
     ],

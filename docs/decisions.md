@@ -316,3 +316,13 @@ Format: **ID — title** · date · status. Context → Decision → Consequence
 - **Live from raw tables,** bounded by `_creationTime` to the range plus the period before. No new rollup table or backfill. At today's size (about 110 users, a few hundred sessions) that's well inside Convex's read limits; "All time" reads every session, so add a daily rollup if sessions grow into the thousands.
 - **Website traffic stays in GA4 / Search Console** (docs/analytics.md); the tab links there rather than copying it.
 **Consequences.** AI cost is the token estimate from `lib/costs.ts` in USD; revenue is Stripe's charged amount in AUD, so the two are shown side by side, never on one axis. "First time" learners outside All time means no session in the period before, not first session ever.
+
+### D-058 — Free English classes hub · 2026-11-30 · accepted
+**Context.** Search Console shows XINGO on page 2–3 for "free english classes for migrants", served by the AMEP migration guide, which only described the government program.
+**Decision.**
+- **`/free-english-classes`** hub plus 8 free lesson pages (`lib/english-lessons.ts`): everyday situations (introductions, GP, shopping, renting, phone calls, job interview, first day at work, child's teacher). Each lesson runs in 20–35 minutes in five steps and is printable, so learners, volunteer tutors and community classes can use it without an account.
+- **CTA:** the Free plan's one-time minutes (`plans.free.monthlyMinutes`, 5 today) spent speaking with an AI examiner on the free IELTS mock (`signUpHref("ielts")`), the only open English-speaking course. Copy never promises more than that.
+- **No keyword cannibalisation:** the AMEP guide's meta title now targets AMEP eligibility and time limits, and it links to the hub. XINGO is stated to be independent of the AMEP.
+- `free-english-classes` is a reserved org handle.
+**Consequences.** Lessons are static content, not practice-room scenarios. If an everyday-English course opens later, point the CTA at it instead of IELTS.
+

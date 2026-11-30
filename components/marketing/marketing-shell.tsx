@@ -31,6 +31,7 @@ const footerLinks = [
   { href: "/migrate-to-australia#guides", label: "Migration guides" },
   { href: "/migrate-to-australia/skilled-migration-points-test", label: "PR points test guide" },
   { href: "/migrate-to-australia/english-test-for-australian-pr", label: "English tests for Australia" },
+  { href: "/free-english-classes", label: "Free English classes" },
   { href: "/for-organizations", label: "For training providers" },
   ...(MARKETPLACE_OPEN
     ? [
@@ -45,7 +46,7 @@ const footerLinks = [
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col bg-paper">
-      <header className="sticky top-0 z-30 border-b border-gray-200 bg-paper">
+      <header className="sticky top-0 z-30 border-b border-gray-200 bg-paper print:hidden">
         <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-8">
             <Logo />
@@ -75,7 +76,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
       <AuthPrefetch />
       <div className="flex-1">{children}</div>
 
-      <footer className="mt-20 bg-ink text-paper">
+      <footer className="mt-20 bg-ink text-paper print:hidden">
         <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1fr_auto]">
           <div className="max-w-sm">
             <Logo />
