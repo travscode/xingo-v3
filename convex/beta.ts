@@ -21,6 +21,7 @@ import {
   pickSurveyTrigger,
   type SurveyTrigger,
 } from "../lib/beta";
+import { BETA_DEFAULT_MINUTES, BETA_LEGACY_MINUTES, BETA_MAX_MINUTES, isMinutesInRange } from "../lib/plans";
 
 /** Private beta: invites, floating feedback and the post-dialogue survey (D-049). */
 
@@ -72,10 +73,12 @@ export const checkEmails = query({
 });
 
 export const sendInvites = mutation({
-  args: { emails: v.array(v.string()) },
+  args: { emails: v.array(v.string()), minutes: v.optional(v.number()) },
   handler: async (ctx, args) => {
     const admin = await requirePlatformAdmin(ctx);
     if (args.emails.length > BETA_MAX_BATCH) throw new ConvexError(`Send at most ${BETA_MAX_BATCH} invites at a time.`);
+    const minutes = args.minutes ?? BETA_DEFAULT_MINUTES;
+    if (!isMinutesInRange(minutes, 1, BETA_MAX_MINUTES)) throw new ConvexError("BETA_MINUTES_INVALID");
 
     const now = new Date().toISOString();
     let queued = 0;
@@ -95,6 +98,7 @@ export const sendInvites = mutation({
         status: "invited",
         hadAccount: Boolean(user),
         invitedByClerkId: admin.clerkId,
+        minutes,
         createdAt: now,
       });
 
@@ -114,12 +118,14 @@ export const sendInvites = mutation({
 
 /** Sends the real invite email to the admin, with a link that grants nothing. */
 export const sendTestInvite = mutation({
-  args: {},
-  handler: async (ctx) => {
+  args: { minutes: v.optional(v.number()) },
+  handler: async (ctx, args) => {
     const admin = await requirePlatformAdmin(ctx);
+    const minutes = args.minutes ?? BETA_DEFAULT_MINUTES;
+    if (!isMinutesInRange(minutes, 1, BETA_MAX_MINUTES)) throw new ConvexError("BETA_MINUTES_INVALID");
     await queueEmail(ctx, {
       toEmail: admin.email,
-      email: { kind: "beta_invite", url: `${siteUrlFromEnv()}/beta/${BETA_PREVIEW_TOKEN}`, hadAccount: false, reminder: false },
+      email: { kind: "beta_invite", url: `${siteUrlFromEnv()}/beta/${BETA_PREVIEW_TOKEN}`, hadAccount: false, reminder: false, minutes },
       dedupeKey: `beta-test-${admin.clerkId}-${Date.now()}`,
     });
     return { email: admin.email };
@@ -159,7 +165,13 @@ export const deliverInvite = internalAction({
     const site = siteUrlFromEnv();
     const result: { sent: boolean; reason?: string } = await ctx.runAction(internal.transactional.send, {
       toEmail: invite.email,
-      email: { kind: "beta_invite", url: `${site}/beta/${invite.token}`, hadAccount: invite.hadAccount, reminder: args.reminder },
+      email: {
+        kind: "beta_invite",
+        url: `${site}/beta/${invite.token}`,
+        hadAccount: invite.hadAccount,
+        reminder: args.reminder,
+        minutes: invite.minutes ?? BETA_LEGACY_MINUTES,
+      },
       dedupeKey: `beta-${args.reminder ? "reminder" : "invite"}-${invite._id}`,
       unsubscribeUrl: `${site}/e/u/${invite.token}`,
     });
@@ -168,6 +180,19 @@ export const deliverInvite = internalAction({
       inviteId: invite._id,
       error: result.sent || result.reason === "duplicate" ? undefined : (result.reason ?? "not_sent"),
     });
+  },
+});
+
+/** Minutes promised by an invite link, for its public page. Reveals nothing else. */
+export const inviteMinutes = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    if (args.token === BETA_PREVIEW_TOKEN) return BETA_DEFAULT_MINUTES;
+    const invite = await ctx.db
+      .query("betaInvites")
+      .withIndex("by_token", (q) => q.eq("token", args.token))
+      .unique();
+    return invite ? (invite.minutes ?? BETA_LEGACY_MINUTES) : null;
   },
 });
 
@@ -241,6 +266,7 @@ export const listInvites = query({
           sendError: invite.sendError ?? null,
           remindedAt: invite.remindedAt ?? null,
           acceptedAt: invite.acceptedAt ?? null,
+          minutes: invite.minutes ?? BETA_LEGACY_MINUTES,
           ended: Boolean(user?.betaEndedAt),
           scoredDialogues: new Set(scored.map((session) => session.scenarioId)).size,
           surveysAnswered: surveys.filter((survey) => survey.answeredAt).length,

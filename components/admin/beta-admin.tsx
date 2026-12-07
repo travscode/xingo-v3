@@ -7,7 +7,7 @@ import { Badge, Card, EmptyState, SectionTitle, Skeleton, Stat } from "@/compone
 import { Button } from "@/components/ui/button";
 import { BETA_MAX_BATCH, BETA_TARGET_DIALOGUES, parseEmailList } from "@/lib/beta";
 import { friendlyError } from "@/lib/errors";
-import { formatMinuteCount } from "@/lib/plans";
+import { BETA_DEFAULT_MINUTES, BETA_MAX_MINUTES, formatMinuteCount, isMinutesInRange } from "@/lib/plans";
 
 const TOP_UP_MINUTES = 30;
 
@@ -24,6 +24,9 @@ export function BetaAdmin() {
   const endBeta = useMutation(api.beta.endBeta);
   const grantMinutes = useMutation(api.admin.grantMinutes);
   const [text, setText] = useState("");
+  const [minutesText, setMinutesText] = useState(String(BETA_DEFAULT_MINUTES));
+  const minutes = Number(minutesText);
+  const minutesValid = isMinutesInRange(minutes, 1, BETA_MAX_MINUTES);
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -43,10 +46,11 @@ export function BetaAdmin() {
   };
 
   const send = async () => {
-    if (!window.confirm(`Send the beta invite to ${sendable} ${sendable === 1 ? "person" : "people"}? This can't be undone.`)) return;
+    const who = `${sendable} ${sendable === 1 ? "person" : "people"}`;
+    if (!window.confirm(`Send the beta invite with ${minutes} free minutes to ${who}? This can't be undone.`)) return;
     setSending(true);
     await run(async () => {
-      const result = await sendInvites({ emails: parsed.emails });
+      const result = await sendInvites({ emails: parsed.emails, minutes });
       setText("");
       return `${result.queued} ${result.queued === 1 ? "invite is" : "invites are"} on the way${result.skipped ? `, ${result.skipped} skipped` : ""}.`;
     });
@@ -72,6 +76,20 @@ export function BetaAdmin() {
           placeholder={"name@example.com\nsomeone@example.com"}
           className="mt-4 w-full rounded-lg bg-gray-100 p-3 font-mono text-sm outline-none focus:ring-2 focus:ring-live"
         />
+        <label className="mt-4 flex flex-wrap items-center gap-3 text-sm">
+          <span className="font-semibold">Free minutes for this batch</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={BETA_MAX_MINUTES}
+            step={1}
+            value={minutesText}
+            onChange={(event) => setMinutesText(event.target.value)}
+            className="w-20 rounded-lg bg-gray-100 px-3 py-2 tabular-nums outline-none focus:ring-2 focus:ring-live"
+          />
+          <span className={minutesValid ? "text-gray-500" : "text-record"}>Up to {BETA_MAX_MINUTES}. Each person gets these once, when they join.</span>
+        </label>
         {text.trim() ? (
           <div className="mt-3 space-y-1 text-sm">
             <p>
@@ -86,14 +104,15 @@ export function BetaAdmin() {
           </div>
         ) : null}
         <div className="mt-4 flex flex-wrap gap-2">
-          <Button disabled={!checks || sendable === 0 || tooMany || sending} onClick={() => void send()}>
+          <Button disabled={!checks || sendable === 0 || tooMany || sending || !minutesValid} onClick={() => void send()}>
             {sending ? "Sending…" : sendable ? `Send ${sendable} ${sendable === 1 ? "invite" : "invites"}` : "Send invites"}
           </Button>
           <Button
             variant="secondary"
+            disabled={!minutesValid}
             onClick={() =>
               void run(async () => {
-                const result = await sendTest({});
+                const result = await sendTest({ minutes });
                 return `Test invite sent to ${result.email}. Its link won't add anyone to the beta.`;
               })
             }
@@ -156,7 +175,10 @@ export function BetaAdmin() {
                   <tr key={invite._id}>
                     <td className="px-4 py-3">
                       <span className="font-semibold">{invite.email}</span>
-                      {invite.name ? <span className="block text-xs text-gray-500">{invite.name}</span> : null}
+                      <span className="block text-xs text-gray-500">
+                        {invite.name ? `${invite.name} · ` : ""}
+                        {formatMinuteCount(invite.minutes)} free
+                      </span>
                     </td>
                     <td className="px-4 py-3">
                       {invite.sendError ? (

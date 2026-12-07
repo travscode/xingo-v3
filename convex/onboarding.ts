@@ -118,7 +118,7 @@ export const context = internalQuery({
         sessions: count,
         bestScore: best,
         minutesLeft: Math.max(0, Math.floor(entitlement.remainingMinutes)),
-        freeMonthlyMinutes: plans.free.monthlyMinutes,
+        freeMonthlyMinutes: user.freeMinutes ?? plans.free.monthlyMinutes,
         isPro: entitlement.plan === "professional",
       },
     };

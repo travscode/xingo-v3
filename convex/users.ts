@@ -17,6 +17,7 @@ import { getEntitlement } from "./model/entitlements";
 import { activateInvitesForUser } from "./model/orgs";
 import { applyBetaInviteForEmail } from "./model/beta";
 import { queueEmail } from "./model/notify";
+import { newUserFreeMinutes } from "./model/settings";
 import { marketplaceOpenFor } from "./model/courses";
 import { isHeardAboutId } from "../lib/heard-about";
 
@@ -171,6 +172,7 @@ export const syncCurrentUser = mutation({
       return { created: false };
     }
 
+    const freeMinutes = await newUserFreeMinutes(ctx);
     await ctx.db.insert("users", {
       clerkId,
       email,
@@ -180,6 +182,7 @@ export const syncCurrentUser = mutation({
       role: "interpreter",
       subscriptionStatus: "free",
       languagePreferences: [],
+      freeMinutes,
       createdAt: now,
       updatedAt: now,
     });
@@ -190,7 +193,7 @@ export const syncCurrentUser = mutation({
       await applyBetaInviteForEmail(ctx, clerkId, verifiedEmail);
     }
 
-    await queueEmail(ctx, { clerkId, email: { kind: "welcome" }, dedupeKey: `welcome-${clerkId}` });
+    await queueEmail(ctx, { clerkId, email: { kind: "welcome", freeMinutes }, dedupeKey: `welcome-${clerkId}` });
 
     return { created: true };
   },

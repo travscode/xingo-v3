@@ -195,6 +195,7 @@ async function closeAndCharge(
           email: {
             kind: "minutes_used_up",
             resetsOn: entitlement.allowanceRenews ? new Date(Date.UTC(year, monthNumber, 1)).toISOString() : undefined,
+            freeMinutes: entitlement.allowanceRenews ? undefined : entitlement.monthlyMinutes,
           },
           dedupeKey: `minutes_used_up-${attempt.clerkId}-${entitlement.allowanceRenews ? month : "free"}`,
         });

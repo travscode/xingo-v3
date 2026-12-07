@@ -85,8 +85,25 @@ export const plans: Record<PlanId, PlanConfig> = {
   },
 };
 
-/** Practice minutes given once to each private beta tester (D-049). */
-export const BETA_MINUTES = 60;
+/**
+ * Free minutes for new accounts are set in Admin → Overview (D-059), within these
+ * bounds. `plans.free.monthlyMinutes` is the default and what marketing copy quotes.
+ * The amount is saved on each account when it's created, so changing it never
+ * changes what existing accounts got.
+ */
+export const NEW_USER_FREE_MINUTES_MIN = 1;
+export const NEW_USER_FREE_MINUTES_MAX = 15;
+
+/** Beta minutes are picked per invite batch in Admin → Beta (D-059). */
+export const BETA_DEFAULT_MINUTES = 15;
+export const BETA_MAX_MINUTES = 45;
+/** Invites sent before D-059 promised 60 minutes and keep them. */
+export const BETA_LEGACY_MINUTES = 60;
+
+/** True for a whole number of minutes from `min` to `max`. */
+export function isMinutesInRange(minutes: number, min: number, max: number) {
+  return Number.isInteger(minutes) && minutes >= min && minutes <= max;
+}
 
 export const packs: Record<PackId, PackConfig> = {
   starter: {

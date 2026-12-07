@@ -65,7 +65,7 @@ function previewEntitlement(previewAs: PreviewAs, now: Date): Entitlement {
 
 export async function getEntitlement(
   ctx: Ctx,
-  user: Pick<Doc<"users">, "clerkId" | "subscriptionStatus"> & Partial<Pick<Doc<"users">, "role" | "previewAs" | "betaCohort" | "betaEndedAt">>,
+  user: Pick<Doc<"users">, "clerkId" | "subscriptionStatus"> & Partial<Pick<Doc<"users">, "role" | "previewAs" | "betaCohort" | "betaEndedAt" | "freeMinutes">>,
   now = new Date(),
 ): Promise<Entitlement> {
   const previewAs = previewOf(user);
@@ -75,7 +75,9 @@ export async function getEntitlement(
   const basePlan = getPlan(user.subscriptionStatus);
   const plan = isAdmin
     ? { ...basePlan, label: "Admin", monthlyMinutes: ADMIN_MONTHLY_MINUTES, allowanceRenews: true, premiumAccess: true }
-    : basePlan;
+    : basePlan.id === "free" && user.freeMinutes !== undefined
+      ? { ...basePlan, monthlyMinutes: user.freeMinutes }
+      : basePlan;
   const billingMonth = getBillingMonthKey(now);
 
   const [monthCharges, allCharges, grants] = await Promise.all([

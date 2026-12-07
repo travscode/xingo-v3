@@ -14,7 +14,7 @@ import { buildTransactionalEmail, type TransactionalEmail } from "../lib/email/t
  */
 
 const email = v.union(
-  v.object({ kind: v.literal("welcome") }),
+  v.object({ kind: v.literal("welcome"), freeMinutes: v.optional(v.number()) }),
   v.object({ kind: v.literal("pack_purchased"), packId: v.string() }),
   v.object({ kind: v.literal("pro_started") }),
   v.object({ kind: v.literal("pro_cancelling"), endsAt: v.optional(v.string()) }),
@@ -24,7 +24,7 @@ const email = v.union(
   v.object({ kind: v.literal("payout_sent"), amountCents: v.number() }),
   v.object({ kind: v.literal("payout_account_ready") }),
   v.object({ kind: v.literal("course_removed"), courseTitle: v.string(), reason: v.string() }),
-  v.object({ kind: v.literal("minutes_used_up"), resetsOn: v.optional(v.string()) }),
+  v.object({ kind: v.literal("minutes_used_up"), resetsOn: v.optional(v.string()), freeMinutes: v.optional(v.number()) }),
   v.object({
     kind: v.literal("org_collection_invite"),
     orgName: v.string(),
@@ -32,7 +32,7 @@ const email = v.union(
     inviterName: v.string(),
     url: v.string(),
   }),
-  v.object({ kind: v.literal("beta_invite"), url: v.string(), hadAccount: v.boolean(), reminder: v.boolean() }),
+  v.object({ kind: v.literal("beta_invite"), url: v.string(), hadAccount: v.boolean(), reminder: v.boolean(), minutes: v.optional(v.number()) }),
   v.object({ kind: v.literal("org_team_invite"), orgName: v.string(), role: v.string(), inviterName: v.string(), url: v.string() }),
   v.object({ kind: v.literal("org_access_approved"), orgName: v.string(), collectionTitle: v.string(), url: v.string() }),
   v.object({

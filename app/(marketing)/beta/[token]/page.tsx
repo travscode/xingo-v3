@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BETA_PREVIEW_TOKEN } from "@/lib/beta";
-import { BETA_MINUTES } from "@/lib/plans";
+import { fetchQuery } from "convex/nextjs";
+import { api } from "@/convex/_generated/api";
 
 export const metadata: Metadata = { title: "XINGO private beta", robots: { index: false } };
 
@@ -16,6 +17,7 @@ const steps = [
 export default async function BetaInvitePage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const start = encodeURIComponent(`/beta/${token}/start`);
+  const minutes = await fetchQuery(api.beta.inviteMinutes, { token }).catch(() => null);
 
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-16 sm:py-24">
@@ -25,8 +27,8 @@ export default async function BetaInvitePage({ params }: { params: Promise<{ tok
       <p className="eyebrow">Private beta</p>
       <h1 className="mt-3 text-4xl font-bold tracking-[-0.035em] sm:text-5xl">You&apos;re invited to try XINGO</h1>
       <p className="mt-4 text-lg leading-7 text-gray-500">
-        You&apos;ll get the full NAATI CCL course and {BETA_MINUTES} practice minutes, free. Your feedback will shape what we
-        build.
+        You&apos;ll get the full NAATI CCL course{minutes ? ` and ${minutes} practice minutes` : " and practice minutes"}, free. Your
+        feedback will shape what we build.
       </p>
       <ol className="mt-8 space-y-3">
         {steps.map((step, index) => (

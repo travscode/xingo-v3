@@ -1,4 +1,5 @@
 import { ConvexError } from "convex/values";
+import { BETA_MAX_MINUTES, NEW_USER_FREE_MINUTES_MAX, NEW_USER_FREE_MINUTES_MIN } from "./plans";
 
 export type AppErrorCode =
   | "PREMIUM_REQUIRED"
@@ -30,6 +31,8 @@ export type AppErrorCode =
   | "ORG_INVITE_INVALID"
   | "ORG_TOO_MANY_INVITES"
   | "ORG_MINUTES_INVALID"
+  | "FREE_MINUTES_INVALID"
+  | "BETA_MINUTES_INVALID"
   | "HANDLE_INVALID"
   | "HANDLE_TAKEN"
   | "FEATURE_INVALID"
@@ -70,6 +73,8 @@ const messages: Record<AppErrorCode, string> = {
   ORG_LAST_OWNER: "An organisation needs at least one owner. Make someone else an owner first.",
   ORG_INVITE_INVALID: "This invitation is no longer valid. Ask the organisation to send a new one.",
   ORG_TOO_MANY_INVITES: "You can invite up to 200 people at a time.",
+  FREE_MINUTES_INVALID: `Enter whole minutes from ${NEW_USER_FREE_MINUTES_MIN} to ${NEW_USER_FREE_MINUTES_MAX}.`,
+  BETA_MINUTES_INVALID: `Enter whole minutes from 1 to ${BETA_MAX_MINUTES}.`,
   ORG_MINUTES_INVALID: "Enter a monthly minute pool between 0 and 100,000.",
   HANDLE_INVALID: "Use 3–30 lowercase letters, numbers, dots, dashes or underscores, and a name.",
   HANDLE_TAKEN: "That handle is taken. Try another.",

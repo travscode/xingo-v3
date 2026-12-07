@@ -2,7 +2,7 @@ import { describe, expect, test, vi } from "vitest";
 import { api, internal } from "../_generated/api";
 import { getEntitlement } from "../model/entitlements";
 import { BETA_COHORT, BETA_COURSE_ID, parseEmailList, pickSurveyTrigger, toCsv } from "../../lib/beta";
-import { BETA_MINUTES } from "../../lib/plans";
+import { BETA_DEFAULT_MINUTES, BETA_LEGACY_MINUTES } from "../../lib/plans";
 import { seedUser, setup } from "./setup.helpers";
 
 type T = ReturnType<typeof setup>;
@@ -92,6 +92,28 @@ describe("sending invites", () => {
     vi.useRealTimers();
   });
 
+  test("each batch gets its own minutes, 15 by default and at most 45", async () => {
+    vi.useFakeTimers();
+    const t = setup();
+    const admin = await seedUser(t, "admin", { role: "platform_admin" });
+    await admin.mutation(api.beta.sendInvites, { emails: ["plain@example.com"] });
+    await admin.mutation(api.beta.sendInvites, { emails: ["thirty@example.com"], minutes: 30 });
+    await expect(admin.mutation(api.beta.sendInvites, { emails: ["x@example.com"], minutes: 46 })).rejects.toThrow("BETA_MINUTES_INVALID");
+    await expect(admin.mutation(api.beta.sendInvites, { emails: ["x@example.com"], minutes: 0 })).rejects.toThrow("BETA_MINUTES_INVALID");
+    await expect(admin.mutation(api.beta.sendInvites, { emails: ["x@example.com"], minutes: 2.5 })).rejects.toThrow("BETA_MINUTES_INVALID");
+
+    const invites = await t.run((ctx) => ctx.db.query("betaInvites").collect());
+    expect(Object.fromEntries(invites.map((row) => [row.email, row.minutes]))).toEqual({ "plain@example.com": BETA_DEFAULT_MINUTES, "thirty@example.com": 30 });
+
+    const asUser = await seedUser(t, "thirty");
+    await asUser.mutation(api.beta.claim, { token: invites.find((row) => row.email === "thirty@example.com")!.token });
+    const grants = await t.run((ctx) => ctx.db.query("minuteGrants").withIndex("by_clerkId", (q) => q.eq("clerkId", "thirty")).collect());
+    expect(grants.map((grant) => grant.minutes)).toEqual([30]);
+    expect(await t.query(api.beta.inviteMinutes, { token: invites[0].token })).toBe(invites[0].minutes);
+    expect(await t.query(api.beta.inviteMinutes, { token: "nope" })).toBeNull();
+    vi.useRealTimers();
+  });
+
   test("an existing verified account joins straight away", async () => {
     vi.useFakeTimers();
     const t = setup();
@@ -117,7 +139,7 @@ describe("joining the beta", () => {
       const grants = await ctx.db.query("minuteGrants").withIndex("by_clerkId", (q) => q.eq("clerkId", "tester")).collect();
       const entitlement = await getEntitlement(ctx, user);
       expect(user.betaCohort).toBe(BETA_COHORT);
-      expect(grants.map((grant) => grant.minutes)).toEqual([BETA_MINUTES]);
+      expect(grants.map((grant) => grant.minutes)).toEqual([BETA_LEGACY_MINUTES]);
       expect(entitlement.premiumAccess).toBe(true);
     });
   });

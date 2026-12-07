@@ -326,3 +326,10 @@ Format: **ID — title** · date · status. Context → Decision → Consequence
 - `free-english-classes` is a reserved org handle.
 **Consequences.** Lessons are static content, not practice-room scenarios. If an everyday-English course opens later, point the CTA at it instead of IELTS.
 
+
+### D-059 — Admin-set free minutes for new accounts and per-batch beta minutes · 2026-12-07 · accepted
+**Context.** Travis wants to give out more free minutes during the beta without a code change: a setting for new sign-ups, and a minute amount picked per beta invite batch.
+**Decision.**
+- **New accounts.** Admin → Users has "Free minutes for new accounts" (`settings:setNewUserFreeMinutes`, single row in `appSettings`), whole minutes from 1 to 15 (`NEW_USER_FREE_MINUTES_MIN/MAX` in `lib/plans.ts`). With no row saved it is `plans.free.monthlyMinutes` (5). The amount is stamped on the account at sign-up (`users.freeMinutes`) and used as its one-time Free allowance by `getEntitlement`, so changing the setting never changes existing accounts. The welcome email, the "used your free minutes" email, onboarding emails and the welcome flow show the account's own number.
+- **Beta.** Admin → Beta has "Free minutes for this batch" next to the email list, 15 by default, at most 45 (`BETA_DEFAULT_MINUTES`, `BETA_MAX_MINUTES`). It's stored on each invite (`betaInvites.minutes`), shown in the invite email and on the invite page (`beta:inviteMinutes`), and granted once on joining. Invites sent before this keep the 60 minutes they were promised (`BETA_LEGACY_MINUTES`).
+**Consequences.** Marketing pages, pricing, terms and help still quote `plans.free.monthlyMinutes` (5), so if the setting is raised they understate what new accounts get rather than overpromise.

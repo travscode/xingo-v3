@@ -6,10 +6,10 @@
 
 import type { EmailContent, EmailTemplateId } from "./render";
 import { EARNINGS_HOLD_DAYS, formatAud, PAYOUT_THRESHOLD_CENTS } from "../marketplace";
-import { BETA_MINUTES, packs, plans, isPackId } from "../plans";
+import { BETA_LEGACY_MINUTES, packs, plans, isPackId } from "../plans";
 
 export type TransactionalEmail =
-  | { kind: "welcome" }
+  | { kind: "welcome"; /** What this account got at sign-up (D-059). */ freeMinutes?: number }
   | { kind: "pack_purchased"; packId: string }
   | { kind: "pro_started" }
   | { kind: "pro_cancelling"; endsAt?: string }
@@ -19,9 +19,9 @@ export type TransactionalEmail =
   | { kind: "payout_sent"; amountCents: number }
   | { kind: "payout_account_ready" }
   | { kind: "course_removed"; courseTitle: string; reason: string }
-  | { kind: "minutes_used_up"; /** Unset on Free, whose minutes don't come back (D-052). */ resetsOn?: string }
+  | { kind: "minutes_used_up"; /** Unset on Free, whose minutes don't come back (D-052). */ resetsOn?: string; freeMinutes?: number }
   | { kind: "org_collection_invite"; orgName: string; collectionTitle: string; inviterName: string; url: string }
-  | { kind: "beta_invite"; url: string; hadAccount: boolean; reminder: boolean }
+  | { kind: "beta_invite"; url: string; hadAccount: boolean; reminder: boolean; minutes?: number }
   | { kind: "org_team_invite"; orgName: string; role: string; inviterName: string; url: string }
   | { kind: "org_access_approved"; orgName: string; collectionTitle: string; url: string }
   | { kind: "org_access_requested"; requesterName: string; requesterEmail: string; collectionTitle: string; url: string };
@@ -40,16 +40,17 @@ export function buildTransactionalEmail(email: TransactionalEmail, siteUrl: stri
   const pro = plans.professional;
 
   switch (email.kind) {
-    case "welcome":
+    case "welcome": {
+      const freeMinutes = email.freeMinutes ?? free.monthlyMinutes;
       return {
         subject: "Welcome to XINGO, {{firstName}}",
-        preheader: `Your ${free.monthlyMinutes} free practice minutes are ready.`,
+        preheader: `Your ${freeMinutes} free practice minutes are ready.`,
         templateId: "letter",
         content: {
           body: [
             "Hi {{firstName}},",
             "Welcome to XINGO. You can now practise spoken interpreting and speaking exams out loud, with AI role-players and a score at the end of every assessed session.",
-            `You have **${free.monthlyMinutes} free practice minutes** to start. Here's how to make the most of them:`,
+            `You have **${freeMinutes} free practice minutes** to start. Here's how to make the most of them:`,
             "- **Pick a course** for the test you're preparing for, or try one from the marketplace.\n- **Use headphones** and hold Space (or the mic button) while you talk.\n- **Start in Practice mode** to see the transcript and tips, then switch to Assessed for a score.",
             "If anything isn't clear, just reply to this email.",
           ].join("\n\n"),
@@ -58,6 +59,7 @@ export function buildTransactionalEmail(email: TransactionalEmail, siteUrl: stri
           signature,
         },
       };
+    }
 
     case "pack_purchased": {
       const pack = isPackId(email.packId) ? packs[email.packId] : null;
@@ -249,7 +251,7 @@ export function buildTransactionalEmail(email: TransactionalEmail, siteUrl: stri
             email.reminder
               ? "A quick reminder that your place in the XINGO private beta is still open."
               : "We'd like to invite you to a small private beta of XINGO, where you practise the NAATI CCL out loud with AI and get a score and feedback.",
-            `You'll get the full NAATI CCL course and ${BETA_MINUTES} practice minutes, free. No card needed.`,
+            `You'll get the full NAATI CCL course and ${email.minutes ?? BETA_LEGACY_MINUTES} practice minutes, free. No card needed.`,
             email.hadAccount
               ? "You already have a XINGO account, so just sign in with the link below."
               : "Create your free account with the link below, choose your language, and you'll go straight to your first dialogue.",
@@ -320,7 +322,7 @@ export function buildTransactionalEmail(email: TransactionalEmail, siteUrl: stri
           content: {
             body: [
               "Hi {{firstName}},",
-              `Nice work: you've used your ${free.monthlyMinutes} free practice minutes.`,
+              `Nice work: you've used your ${email.freeMinutes ?? free.monthlyMinutes} free practice minutes.`,
               `If your test is coming up, you can keep practising with a minute pack (no subscription, and the minutes never expire) or ${pro.label}, which includes ${pro.monthlyMinutes} minutes a month.`,
             ].join("\n\n"),
             ctaLabel: "Get more minutes",

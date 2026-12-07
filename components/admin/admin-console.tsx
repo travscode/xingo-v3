@@ -17,6 +17,7 @@ import { UsageAdmin } from "@/components/admin/usage-admin";
 import { AnalyticsAdmin } from "@/components/admin/analytics/analytics-admin";
 import { BetaAdmin } from "@/components/admin/beta-admin";
 import { FeedbackAdmin } from "@/components/admin/feedback-admin";
+import { FreeMinutesSetting } from "@/components/admin/free-minutes-setting";
 import { PreviewAsMenu } from "@/components/admin/preview-as";
 import { Badge, Card, EmptyState, PageHeader, SectionTitle, Skeleton, Stat } from "@/components/ui/primitives";
 import { Button } from "@/components/ui/button";
@@ -396,6 +397,7 @@ function UsersTab({ myClerkId }: { myClerkId: string }) {
 
   return (
     <div className="space-y-4">
+      <FreeMinutesSetting />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <input
           value={search}

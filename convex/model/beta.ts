@@ -1,6 +1,6 @@
 import type { Doc } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
-import { BETA_MINUTES } from "../../lib/plans";
+import { BETA_LEGACY_MINUTES } from "../../lib/plans";
 
 /** Marks a user as a beta tester. Minutes are granted once, however often this runs. */
 export async function activateBeta(ctx: MutationCtx, user: Doc<"users">, invite: Doc<"betaInvites">) {
@@ -10,7 +10,7 @@ export async function activateBeta(ctx: MutationCtx, user: Doc<"users">, invite:
     await ctx.db.patch(user._id, { betaCohort: invite.cohort, betaJoinedAt: now, updatedAt: now });
     await ctx.db.insert("minuteGrants", {
       clerkId: user.clerkId,
-      minutes: BETA_MINUTES,
+      minutes: invite.minutes ?? BETA_LEGACY_MINUTES,
       source: "promo",
       note: `Private beta (${invite.cohort})`,
       createdAt: now,

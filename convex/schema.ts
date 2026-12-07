@@ -168,6 +168,8 @@ export default defineSchema({
     betaJoinedAt: v.optional(v.string()),
     /** Set when the beta is ended from Admin: beta access stops, history stays. */
     betaEndedAt: v.optional(v.string()),
+    /** One-time Free minutes this account was given at sign-up (D-059). Unset: `plans.free`. */
+    freeMinutes: v.optional(v.number()),
     createdAt: v.string(),
     updatedAt: v.string(),
   })
@@ -673,10 +675,19 @@ export default defineSchema({
     sendError: v.optional(v.string()),
     remindedAt: v.optional(v.string()),
     acceptedAt: v.optional(v.string()),
+    /** Minutes granted on joining, picked per batch (D-059). Unset: BETA_LEGACY_MINUTES. */
+    minutes: v.optional(v.number()),
     createdAt: v.string(),
   })
     .index("by_email", ["email"])
     .index("by_token", ["token"]),
+
+  /** Admin-editable settings: a single row (D-059). */
+  appSettings: defineTable({
+    newUserFreeMinutes: v.number(),
+    updatedAt: v.string(),
+    updatedByClerkId: v.string(),
+  }),
 
   /** Comments from the beta feedback button: who, when, on which page, and what. */
   betaFeedback: defineTable({
